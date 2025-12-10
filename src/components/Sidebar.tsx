@@ -1,20 +1,55 @@
-import { LayoutDashboard, Users, Music2, Library, CreditCard, Settings } from 'lucide-react';
-
-interface SidebarProps {
-  activeScreen: string;
-  setActiveScreen: (screen: string) => void;
-}
+import { Link, useLocation } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Users,
+  Music2,
+  Library,
+  CreditCard,
+  Settings,
+} from "lucide-react";
+import { useAuth } from "../useHook/useAuth";
 
 const menuItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'users', label: 'Users', icon: Users },
-  { id: 'artists', label: 'Artists', icon: Music2 },
-  { id: 'songs', label: 'Songs', icon: Library },
-  { id: 'payments', label: 'Payments/Billing', icon: CreditCard },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    path: "/",
+    roleActive: ["staff", "admin"],
+  },
+  {
+    id: "users",
+    label: "Quản lý người dùng",
+    icon: Users,
+    path: "/users",
+    roleActive: ["admin"],
+  },
+  {
+    id: "artists",
+    label: "Quản lý ca sĩ",
+    icon: Music2,
+    path: "/artists",
+    roleActive: ["staff", "admin"],
+  },
+  {
+    id: "songs",
+    label: "Quản lý ca khúc",
+    icon: Library,
+    path: "/songs",
+    roleActive: ["staff", "admin"],
+  },
+  {
+    id: "payments",
+    label: "Quản lý hóa đơn",
+    icon: CreditCard,
+    path: "/payments",
+    roleActive: ["staff", "admin"],
+  },
 ];
 
-export function Sidebar({ activeScreen, setActiveScreen }: SidebarProps) {
+export function Sidebar() {
+  const location = useLocation();
+  const { user } = useAuth();
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-[#0F1829] border-r border-gray-800/50 flex flex-col">
       <div className="p-6 border-b border-gray-800/50">
@@ -30,33 +65,30 @@ export function Sidebar({ activeScreen, setActiveScreen }: SidebarProps) {
       </div>
 
       <nav className="flex-1 p-4 space-y-1">
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeScreen === item.id;
-          
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActiveScreen(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                isActive
-                  ? 'bg-teal-500/10 text-teal-400 border border-teal-500/20'
-                  : 'text-gray-400 hover:bg-gray-800/50 hover:text-white'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+        {menuItems
+          .filter((item) =>
+            item.roleActive.some((role) => user?.user.roles?.includes(role))
+          )
+          .map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
 
-      <div className="p-4 border-t border-gray-800/50">
-        <div className="p-4 rounded-xl bg-gradient-to-br from-teal-500/10 to-cyan-500/10 border border-teal-500/20">
-          <p className="text-xs text-teal-400 mb-1">Pro Version</p>
-          <p className="text-xs text-gray-400">Upgrade for advanced features</p>
-        </div>
-      </div>
+            return (
+              <Link
+                key={item.id}
+                to={item.path}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                  isActive
+                    ? "bg-teal-500/10 text-teal-400 border border-teal-500/20"
+                    : "text-gray-400 hover:bg-gray-800/50 hover:text-white"
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+      </nav>
     </aside>
   );
 }

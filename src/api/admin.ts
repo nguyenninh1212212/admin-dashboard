@@ -5,6 +5,17 @@ const adminApi = {
     const res = await api.get("/admin");
     return res.data;
   },
+  ban: async ({
+    ban,
+    isBan,
+    id,
+  }: {
+    ban: string;
+    isBan: boolean;
+    id: string;
+  }) => {
+    await api.post(`/admin/${ban}/${id}`, { isBan: isBan });
+  },
 };
 
 export default adminApi;
